@@ -1,0 +1,94 @@
+[gd_scene load_steps=9 format=3 uid="uid://h6j6j7c2y1wg"]
+
+[ext_resource type="PackedScene" uid="uid://veklp0av8kii" path="res://scenes/PlayerController.tscn" id="1_onqr8"]
+[ext_resource type="Texture2D" uid="uid://tpclenmpn2i0" path="res://2068352235_preview_Crosshair 2.png" id="2_onqr8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w5aja"]
+size = Vector3(4.600464, 9.760254, 4.0584717)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w5aja"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_onqr8"]
+size = Vector3(4.600464, 2.6330566, 4.0584717)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_w5aja"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_onqr8"]
+sky_material = SubResource("ProceduralSkyMaterial_w5aja")
+
+[sub_resource type="Environment" id="Environment_ycayy"]
+background_mode = 2
+sky = SubResource("Sky_onqr8")
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="Game_Scene" type="Node3D"]
+
+[node name="walls" type="Node" parent="."]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="walls"]
+transform = Transform3D(8.504987, 0, 0, 0, 1, 0, 0, 0, 6.0413237, 0.034243822, 0.16576642, 0.2582016)
+use_collision = true
+size = Vector3(3.2817383, 0.001, 3.8720703)
+
+[node name="Wall1" type="StaticBody3D" parent="walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0198016, 0, -3.7831306)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="walls/Wall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8002319, 4.380127, 1.5292358)
+shape = SubResource("BoxShape3D_w5aja")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="walls/Wall1"]
+transform = Transform3D(4.835891, 0, 0, 0, 2.2870944, 0, 0, 0, 3.7817988, 2.004424, 0.075606346, 1.9252214)
+mesh = SubResource("BoxMesh_w5aja")
+
+[node name="Wall2" type="StaticBody3D" parent="walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3331461, 0, 4.802677)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="walls/Wall2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8002319, 0.8165283, 1.5292358)
+shape = SubResource("BoxShape3D_onqr8")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="walls/Wall2"]
+transform = Transform3D(4.835891, 0, 0, 0, 2.2870944, 0, 0, 0, 3.7817988, 2.004424, 0.075606346, 1.9252214)
+mesh = SubResource("BoxMesh_w5aja")
+
+[node name="Wall3" type="StaticBody3D" parent="walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7586584, 2.262937, 4.802677)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="walls/Wall3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8002319, 0.886961, 1.808032)
+shape = SubResource("BoxShape3D_onqr8")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="walls/Wall3"]
+transform = Transform3D(4.835891, 0, 0, 0, 2.2870944, 0, 0, 0, 3.7817988, 2.004424, 0.59192705, 1.9252214)
+mesh = SubResource("BoxMesh_w5aja")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ycayy")
+
+[node name="CharacterBody3D" parent="." instance=ExtResource("1_onqr8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.215779, 13.094258, 9.61178)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer"]
+offset_left = 479.0
+offset_top = 210.99998
+offset_right = 979.0
+offset_bottom = 711.0
+scale = Vector2(0.39359257, 0.39359257)
+texture = ExtResource("2_onqr8")
+
+[node name="recticle" type="CenterContainer" parent="CanvasLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
