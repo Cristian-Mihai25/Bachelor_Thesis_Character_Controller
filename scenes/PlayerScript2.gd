@@ -6,6 +6,7 @@ class_name PlayerController extends CharacterBody3D
 @export var state_chart : StateChart
 @export var standing_collision : CollisionShape3D
 @export var crouching_collision : CollisionShape3D
+@export var ray_cast_head : RayCast3D
 @export var camera_effects : CameraEffects
 @export var crouch_check : ShapeCast3D
 @export var interaction_raycast : RayCast3D
@@ -22,7 +23,12 @@ class_name PlayerController extends CharacterBody3D
 @export var fall_velocity_threshold : float = -5
 @export var air_jumps : int = 1
 @export var air_jump_multiplier : float = 0.75
+@export_category("Movemenet Feel")
+@export var enableMovemenFeel : bool = true
+@export var coyote_time : float = 0.2
+@export var input_buffer : float = 0.2
 
+var air_jumps_available : int = 0
 var _input_dir : Vector2 = Vector2.ZERO
 var _movement_velocity : Vector3 = Vector3.ZERO
 var sprint_modifier : float = 0.0
@@ -30,6 +36,16 @@ var crouch_modifier : float = 0.0
 var speed : float = 0.0
 var current_fall_velocity: float
 
+var coyote_time_value : float = 0
+var input_buffer_value : float = 0
+
+func _ready():
+	$StateChartDebugger.DebuggerHistory
+
+func _process(delta: float) -> void:
+	if(not ray_cast_head.is_colliding() and is_on_wall() and interaction_raycast.is_colliding()):
+		print(true)
+	#print(is_on_wall())
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -80,6 +96,9 @@ func crouch() -> void:
 
 func jump() -> void:
 	velocity.y += jump_velocity
+	
+func air_jump() -> void:
+	velocity.y = jump_velocity * air_jump_multiplier
 
 func _input(event: InputEvent) -> void:
 	if(event.is_action_pressed("Escape")):
@@ -93,3 +112,12 @@ func check_fall_speed() -> bool:
 		current_fall_velocity = 0.0
 		return false
 		
+
+func decreaseJump():
+	velocity.y *= 0.5
+
+func can_jump() -> bool:
+	if(is_on_floor() or coyote_time_value >= 0):
+		return true
+	else:
+		return false

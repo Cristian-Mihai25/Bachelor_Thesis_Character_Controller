@@ -30,12 +30,13 @@ points = PackedVector3Array(-0.12520654, -0.532801, -0.4805069, 0.022783129, 0.4
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_6mbvn"]
 
-[node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "camera_effects", "crouch_check", "interaction_raycast")]
+[node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "ray_cast_head", "camera_effects", "crouch_check", "interaction_raycast")]
 script = ExtResource("1_hkpaj")
 camera = NodePath("Head")
 state_chart = NodePath("StateChart")
 standing_collision = NodePath("StandingCollision")
 crouching_collision = NodePath("CrouchingCollision")
+ray_cast_head = NodePath("RayCastHead")
 camera_effects = NodePath("Head/Camera3D")
 crouch_check = NodePath("ShapeCast3D")
 interaction_raycast = NodePath("Head/Camera3D/InteractionRaycast")
@@ -59,6 +60,10 @@ shape = SubResource("ConvexPolygonShape3D_onqr8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("SphereShape3D_6mbvn")
 
+[node name="RayCastHead" type="RayCast3D" parent="."]
+transform = Transform3D(-1, -1.7484555e-07, -8.742278e-08, -1.7484555e-07, 1, 0, 8.742278e-08, 1.5285484e-14, -1, 0, 0.5809877, 0)
+target_position = Vector3(0, 0, 3)
+
 [node name="Head" type="Node3D" parent="." node_paths=PackedStringArray("player_controller", "component_mouse_capture")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 script = ExtResource("2_bb7sg")
@@ -70,7 +75,8 @@ script = ExtResource("4_axp2b")
 player = NodePath("../..")
 
 [node name="InteractionRaycast" type="RayCast3D" parent="Head/Camera3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.06789327, -0.5, 0)
+target_position = Vector3(0, 0, 0.75)
 script = ExtResource("5_yi2gj")
 
 [node name="Components" type="Node" parent="."]
@@ -98,6 +104,10 @@ script = ExtResource("6_bx5ub")
 initial_state = NodePath("Idle")
 metadata/_custom_type_script = "uid://jk2jm1g6q853"
 
+[node name="LedgeClimb" type="Node" parent="StateChart/Root/Movement/Grounded"]
+script = ExtResource("7_gokjw")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
 [node name="Idle" type="Node" parent="StateChart/Root/Movement/Grounded"]
 script = ExtResource("7_gokjw")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
@@ -106,6 +116,13 @@ metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 script = ExtResource("8_mvbka")
 to = NodePath("../../Moving")
 event = &"onMoving"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="OnAirborne" type="Node" parent="StateChart/Root/Movement/Grounded/Idle"]
+script = ExtResource("8_mvbka")
+to = NodePath("../../../Airborne/Jumping")
+event = &"onAirborne"
 delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
@@ -145,7 +162,7 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="OnAirborne" type="Node" parent="StateChart/Root/Movement/Grounded/Moving"]
 script = ExtResource("8_mvbka")
-to = NodePath("../../../Airborne")
+to = NodePath("../../../Airborne/Jumping")
 event = &"onAirborne"
 delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
@@ -165,6 +182,38 @@ to = NodePath("../../Grounded")
 event = &"onGrounded"
 delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="Walled" type="Node" parent="StateChart/Root/Movement"]
+script = ExtResource("6_bx5ub")
+initial_state = NodePath("WallSlide")
+metadata/_custom_type_script = "uid://jk2jm1g6q853"
+
+[node name="WallSlide" type="Node" parent="StateChart/Root/Movement/Walled"]
+script = ExtResource("7_gokjw")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
+[node name="OnAirborne" type="Node" parent="StateChart/Root/Movement/Walled/WallSlide"]
+script = ExtResource("8_mvbka")
+to = NodePath("../../../Airborne/Jumping")
+event = &"onAirborne"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="OnGrounded" type="Node" parent="StateChart/Root/Movement/Walled/WallSlide"]
+script = ExtResource("8_mvbka")
+to = NodePath("../../../Grounded/Idle")
+event = &"onGrounded"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="WallRunning" type="Node" parent="StateChart/Root/Movement/Walled"]
+script = ExtResource("6_bx5ub")
+initial_state = NodePath("Walking")
+metadata/_custom_type_script = "uid://jk2jm1g6q853"
+
+[node name="Walking" type="Node" parent="StateChart/Root/Movement/Walled/WallRunning"]
+script = ExtResource("7_gokjw")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
 [node name="Posture" type="Node" parent="StateChart/Root"]
 script = ExtResource("6_bx5ub")
@@ -222,6 +271,8 @@ state_machine = NodePath("../../../..")
 [node name="AirborneState" type="Node" parent="StateMachine/MovementState" node_paths=PackedStringArray("state_machine")]
 script = ExtResource("18_mdsj3")
 state_machine = NodePath("../..")
+
+[node name="Walled" type="Node" parent="StateMachine/MovementState"]
 
 [node name="PostureState" type="Node" parent="StateMachine"]
 
