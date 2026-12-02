@@ -91,6 +91,17 @@ mesh = SubResource("BoxMesh_bw6k5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8378248, 2.6394215, 2.0591578)
 shape = SubResource("BoxShape3D_y3j0m")
 
+[node name="Wall6" type="StaticBody3D" parent="walls"]
+transform = Transform3D(0.6293204, 0, 0.777146, 0, 1, 0, -0.777146, 0, 0.6293204, -14.0528965, -0.29915047, 0.72630596)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="walls/Wall6"]
+transform = Transform3D(4.835891, 0, 0, 0, 2.2870944, 0, 0, 0, 3.7817988, 2.004424, 2.5202074, 1.9252214)
+mesh = SubResource("BoxMesh_bw6k5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="walls/Wall6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8378248, 2.6394215, 2.0591578)
+shape = SubResource("BoxShape3D_y3j0m")
+
 [node name="Wall3" type="StaticBody3D" parent="walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7586584, 1.8944979, 4.802677)
 
@@ -110,7 +121,7 @@ shadow_enabled = true
 environment = SubResource("Environment_ycayy")
 
 [node name="CharacterBody3D" parent="." instance=ExtResource("1_onqr8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.215779, 13.094258, 9.61178)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.431487, 4.7267895, 7.044119)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 

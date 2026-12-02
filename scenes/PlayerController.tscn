@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3 uid="uid://veklp0av8kii"]
+[gd_scene load_steps=29 format=3 uid="uid://veklp0av8kii"]
 
 [ext_resource type="Script" uid="uid://ox14mvnrjx1q" path="res://scenes/PlayerScript2.gd" id="1_hkpaj"]
 [ext_resource type="Script" uid="uid://c0dseoqfyjbfa" path="res://scenes/CameraController.gd" id="2_bb7sg"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://dsumdfy3eo5qv" path="res://scripts/grounded_state.gd" id="11_8cbqj"]
 [ext_resource type="Script" uid="uid://dx81ri5v0ql40" path="res://scenes/idle_state.gd" id="11_mvbka"]
 [ext_resource type="Script" uid="uid://fa6iacx7kqhy" path="res://scripts/moving_state.gd" id="12_mvbka"]
+[ext_resource type="Script" uid="uid://b6axumf5lsonx" path="res://scripts/ledge_climb.gd" id="13_3pb1h"]
 [ext_resource type="Script" uid="uid://lriqojepevd4" path="res://scripts/walking_state.gd" id="13_x708w"]
 [ext_resource type="Script" uid="uid://dp22xv26b7fbu" path="res://scripts/sprinting_state.gd" id="14_yrulf"]
 [ext_resource type="Script" uid="uid://b0mdeh81f210m" path="res://scripts/standing_state.gd" id="15_mmkx4"]
@@ -30,17 +31,33 @@ points = PackedVector3Array(-0.12520654, -0.532801, -0.4805069, 0.022783129, 0.4
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_6mbvn"]
 
-[node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "ray_cast_head", "camera_effects", "crouch_check", "interaction_raycast")]
+[sub_resource type="Animation" id="Animation_3pb1h"]
+resource_name = "ledgeClimb"
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_j1t66"]
+_data = {
+&"ledgeClimb": SubResource("Animation_3pb1h")
+}
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3pb1h"]
+size = Vector3(0.01, 1.17, 0.12)
+
+[node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "ray_cast_head", "ray_cast_feet", "ray_cast_feet_down", "ledge_check", "camera_effects", "crouch_check", "interaction_raycast")]
+collision_layer = 2
 script = ExtResource("1_hkpaj")
 camera = NodePath("Head")
 state_chart = NodePath("StateChart")
 standing_collision = NodePath("StandingCollision")
 crouching_collision = NodePath("CrouchingCollision")
 ray_cast_head = NodePath("RayCastHead")
+ray_cast_feet = NodePath("RayCastFeet")
+ray_cast_feet_down = NodePath("RayCastFeetDown")
+ledge_check = NodePath("Head/Camera3D/LedgeCast")
 camera_effects = NodePath("Head/Camera3D")
 crouch_check = NodePath("ShapeCast3D")
 interaction_raycast = NodePath("Head/Camera3D/InteractionRaycast")
 sprint_speed = 9.0
+ledge_climb_speed = 2.0
 
 [node name="StateChartDebugger" parent="." instance=ExtResource("2_gokjw")]
 enabled = false
@@ -61,8 +78,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("SphereShape3D_6mbvn")
 
 [node name="RayCastHead" type="RayCast3D" parent="."]
-transform = Transform3D(-1, -1.7484555e-07, -8.742278e-08, -1.7484555e-07, 1, 0, 8.742278e-08, 1.5285484e-14, -1, 0, 0.5809877, 0)
+transform = Transform3D(-1, -1.7484555e-07, -8.742278e-08, -1.7484555e-07, 1, 0, 8.742278e-08, 1.5285484e-14, -1, 0, 1.058447, 0)
 target_position = Vector3(0, 0, 3)
+
+[node name="RayCastFeet" type="RayCast3D" parent="."]
+transform = Transform3D(-1, -1.7484555e-07, -8.742278e-08, -1.7484555e-07, 1, 0, 8.742278e-08, 1.5285484e-14, -1, 0, -1.0502038, 0)
+target_position = Vector3(0, 0, 3)
+
+[node name="RayCastFeetDown" type="RayCast3D" parent="."]
+transform = Transform3D(-1, 8.742278e-08, 0, 3.821371e-15, 4.371139e-08, -1, -8.742278e-08, -1, -4.371139e-08, 0, -0.26, 0)
+target_position = Vector3(0, 0, 3)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_j1t66")
+}
 
 [node name="Head" type="Node3D" parent="." node_paths=PackedStringArray("player_controller", "component_mouse_capture")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -75,9 +105,14 @@ script = ExtResource("4_axp2b")
 player = NodePath("../..")
 
 [node name="InteractionRaycast" type="RayCast3D" parent="Head/Camera3D"]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.06789327, -0.5, 0)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.06789327, 0.23202014, 0)
 target_position = Vector3(0, 0, 0.75)
 script = ExtResource("5_yi2gj")
+
+[node name="LedgeCast" type="ShapeCast3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.78789616)
+shape = SubResource("BoxShape3D_3pb1h")
+target_position = Vector3(0, -0.325, 0.33)
 
 [node name="Components" type="Node" parent="."]
 
@@ -99,14 +134,21 @@ script = ExtResource("6_bx5ub")
 initial_state = NodePath("Grounded")
 metadata/_custom_type_script = "uid://jk2jm1g6q853"
 
+[node name="LedgeClimb" type="Node" parent="StateChart/Root/Movement"]
+script = ExtResource("7_gokjw")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
+[node name="OnGrounded" type="Node" parent="StateChart/Root/Movement"]
+script = ExtResource("8_mvbka")
+to = NodePath("../Grounded")
+event = &"onGrounded"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
 [node name="Grounded" type="Node" parent="StateChart/Root/Movement"]
 script = ExtResource("6_bx5ub")
 initial_state = NodePath("Idle")
 metadata/_custom_type_script = "uid://jk2jm1g6q853"
-
-[node name="LedgeClimb" type="Node" parent="StateChart/Root/Movement/Grounded"]
-script = ExtResource("7_gokjw")
-metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
 [node name="Idle" type="Node" parent="StateChart/Root/Movement/Grounded"]
 script = ExtResource("7_gokjw")
@@ -183,6 +225,13 @@ event = &"onGrounded"
 delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
+[node name="onLedgeClimb" type="Node" parent="StateChart/Root/Movement/Airborne"]
+script = ExtResource("8_mvbka")
+to = NodePath("../../LedgeClimb")
+event = &"onLedgeClimb"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
 [node name="Walled" type="Node" parent="StateChart/Root/Movement"]
 script = ExtResource("6_bx5ub")
 initial_state = NodePath("WallSlide")
@@ -248,6 +297,10 @@ player_controller = NodePath("..")
 
 [node name="MovementState" type="Node" parent="StateMachine"]
 
+[node name="LedgeClimb" type="Node" parent="StateMachine/MovementState" node_paths=PackedStringArray("state_machine")]
+script = ExtResource("13_3pb1h")
+state_machine = NodePath("../..")
+
 [node name="GroundedState" type="Node" parent="StateMachine/MovementState" node_paths=PackedStringArray("state_machine")]
 script = ExtResource("11_8cbqj")
 state_machine = NodePath("../..")
@@ -284,6 +337,8 @@ state_machine = NodePath("../..")
 script = ExtResource("16_6mbvn")
 state_machine = NodePath("../..")
 
+[connection signal="state_entered" from="StateChart/Root/Movement/LedgeClimb" to="StateMachine/MovementState/LedgeClimb" method="_on_ledge_climb_state_entered"]
+[connection signal="state_processing" from="StateChart/Root/Movement/LedgeClimb" to="StateMachine/MovementState/LedgeClimb" method="_on_ledge_climb_state_processing"]
 [connection signal="state_physics_processing" from="StateChart/Root/Movement/Grounded" to="StateMachine/MovementState/GroundedState" method="_on_grounded_state_physics_processing"]
 [connection signal="state_processing" from="StateChart/Root/Movement/Grounded/Idle" to="StateMachine/MovementState/GroundedState/IdleState" method="_on_idle_state_processing"]
 [connection signal="state_physics_processing" from="StateChart/Root/Movement/Grounded/Moving" to="StateMachine/MovementState/GroundedState/MovingState" method="_on_moving_state_physics_processing"]

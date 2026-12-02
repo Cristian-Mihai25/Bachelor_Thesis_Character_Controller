@@ -14,13 +14,19 @@ class_name CameraController extends Node3D
 
 var _rotation : Vector3
 
+@export var wall_tilt_degrees: float = 15.0 
+@export var tilt_speed: float = 6.0
+var to_target : Vector3
+
 const DEFAULT_HEIGHT : float = 0.5
 
 
 func _process(delta: float) -> void:
-	update_camera_rotation(component_mouse_capture._mouse_input)
-
-
+	if(not player_controller.isLedgeClimbing):
+		
+		update_camera_rotation(component_mouse_capture._mouse_input)
+	else:
+		tilt_towards_wall(delta)
 func update_camera_rotation(input: Vector2) -> void:
 	_rotation.x += input.y
 	_rotation.y += input.x
@@ -38,3 +44,24 @@ func update_camera_rotation(input: Vector2) -> void:
 func update_camera_height(delta: float, direction: int) -> void:
 	if position.y >= crouch_offset and position.y <= DEFAULT_HEIGHT:
 		position.y = clampf(position.y + (crouch_speed * direction) * delta, crouch_offset, DEFAULT_HEIGHT)
+
+func get_wall_tilt(target_pos: Basis):
+	to_target = target_pos.get_euler()
+	print("                     ")
+	#_rotation = target_pos.get_euler()
+	#player_controller.update_rotation(_rotation)
+
+func tilt_towards_wall(delta : float) -> void:
+	print(_rotation)
+	var weight: float = clamp(5.0 * delta, 0.0, 1.0)
+
+	#_rotation.x = lerp(_rotation.x, to_target.x, weight)
+	_rotation.y = lerp_angle(_rotation.y, to_target.y, weight)
+	_rotation.z = 0.0
+	var _player_rotation = Vector3(0.0,_rotation.y,0.0)
+	var _camera_rotation = Vector3(_rotation.x,0.0,0.0)
+	
+	transform.basis = Basis.from_euler(_camera_rotation)
+	player_controller.update_rotation(_player_rotation)
+	
+	rotation.z = 0.0
