@@ -157,14 +157,16 @@ func can_jump() -> bool:
 
 
 func is_facing_wall(threshold := 0.9) -> bool:
-	#ledge_check.force_shapecast_update()
+	
 	if not ledge_check.is_colliding():
 		return false
 
+	
 	var normal := ledge_check.get_collision_normal(0)
+	#print(normal)
 	var flat_normal := Vector3(normal.x, 0.0, normal.z)
 	if flat_normal.length_squared() < 0.001:
-		return false  # floor/ceiling hit, or zero normal from overlap
+		return false 
 
 	var into_wall := -flat_normal.normalized()
 	forward = -global_basis.z
@@ -172,12 +174,12 @@ func is_facing_wall(threshold := 0.9) -> bool:
 	forward = forward.normalized()
 	
 	var target_basis := Basis.looking_at(into_wall, Vector3.UP)
-	#global_basis = target_basis
+	
 	
 	climb_dir = Vector3(into_wall.x, 0.0, into_wall.z).normalized()
 	camera.get_wall_tilt(target_basis)
 	return forward.dot(into_wall) >= threshold
 	
 func can_ledge_climb() -> bool:
-	return is_facing_wall() and not ray_cast_head.is_colliding() and is_on_wall() and ledge_check.is_colliding()
+	return is_facing_wall() and not ray_cast_head.is_colliding() and is_on_wall()
 		

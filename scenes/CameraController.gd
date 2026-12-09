@@ -47,12 +47,12 @@ func update_camera_height(delta: float, direction: int) -> void:
 
 func get_wall_tilt(target_pos: Basis):
 	to_target = target_pos.get_euler()
-	print("                     ")
+	#print("                     ")
 	#_rotation = target_pos.get_euler()
 	#player_controller.update_rotation(_rotation)
 
 func tilt_towards_wall(delta : float) -> void:
-	print(_rotation)
+	#print(_rotation)
 	var weight: float = clamp(5.0 * delta, 0.0, 1.0)
 
 	#_rotation.x = lerp(_rotation.x, to_target.x, weight)
