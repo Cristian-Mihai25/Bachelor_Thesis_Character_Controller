@@ -6,10 +6,14 @@ class_name PlayerController extends CharacterBody3D
 @export var state_chart : StateChart
 @export var standing_collision : CollisionShape3D
 @export var crouching_collision : CollisionShape3D
-@export var ray_cast_head : RayCast3D
+@export var eye_ray_cast : RayCast3D
+@export var head_ray_cast : RayCast3D
+@export var head_check_cast : ShapeCast3D
+@export var feet_ray_cast : RayCast3D
+@export var feet_ray_cast_down : RayCast3D
+@export var ledge_check : ShapeCast3D
 @export var camera_effects : CameraEffects
 @export var crouch_check : ShapeCast3D
-@export var interaction_raycast : RayCast3D
 @export_category("Movement Settings")
 @export_group("Easing")
 @export var acceleration : float = 0.2
@@ -27,6 +31,8 @@ class_name PlayerController extends CharacterBody3D
 @export var enableMovemenFeel : bool = true
 @export var coyote_time : float = 0.2
 @export var input_buffer : float = 0.2
+@export_category("Wall related")
+@export var ledge_climb_speed : float = 5
 
 var air_jumps_available : int = 0
 var _input_dir : Vector2 = Vector2.ZERO
@@ -35,25 +41,32 @@ var sprint_modifier : float = 0.0
 var crouch_modifier : float = 0.0
 var speed : float = 0.0
 var current_fall_velocity: float
-
+var forward : Vector3
+var climb_dir : Vector3
 var coyote_time_value : float = 0
 var input_buffer_value : float = 0
+
+var isLedgeClimbing :bool = false
 
 func _ready():
 	$StateChartDebugger.DebuggerHistory
 
 func _process(delta: float) -> void:
-	if(not ray_cast_head.is_colliding() and is_on_wall() and interaction_raycast.is_colliding()):
-		print(true)
-	#print(is_on_wall())
+	#if(not head_ray_cast.is_colliding() and is_on_wall() and eye_ray_cast.is_colliding()):
+		#print(true)
+	#print(ledge_check.is_colliding(),is_facing_wall())
+	pass
+	
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
+	if not is_on_floor() and not isLedgeClimbing:
 		velocity += get_gravity() * delta
 		
 	var speed_modifier = sprint_modifier + crouch_modifier
 	speed = default_speed + speed_modifier
 	
+	
+		
 	_input_dir = Input.get_vector("left", "right", "forward", "backward")
 	var current_velocity = Vector2(_movement_velocity.x, _movement_velocity.z)
 	var direction = (transform.basis * Vector3(_input_dir.x, 0, _input_dir.y)).normalized()
@@ -62,11 +75,25 @@ func _physics_process(delta: float) -> void:
 		current_velocity = lerp(current_velocity, Vector2(direction.x, direction.z) * speed, acceleration)
 	else:
 		current_velocity = current_velocity.move_toward(Vector2.ZERO, deceleration)
-	
-	_movement_velocity = Vector3(current_velocity.x, velocity.y, current_velocity.y)
-	
-	velocity = _movement_velocity
-
+	if(not isLedgeClimbing):
+		_movement_velocity = Vector3(current_velocity.x, velocity.y, current_velocity.y)
+		
+		
+		velocity = _movement_velocity
+		
+	# If the isLedgeClimbing variable is true, perform this action:
+	else:
+		# The script basically checks if we have made it past the ground and if so,
+		# moves the player forward until it can safely land on the ground
+		# Otherwise the player is moved upwards.
+		if not feet_ray_cast.is_colliding() and not ledge_check.is_colliding():
+			velocity = climb_dir * ledge_climb_speed
+			if(feet_ray_cast_down.is_colliding()):
+				isLedgeClimbing = false
+		else:
+			velocity.z = 0
+			velocity.x = 0
+			velocity.y = ledge_climb_speed
 	move_and_slide()
 	
 
@@ -100,6 +127,13 @@ func jump() -> void:
 func air_jump() -> void:
 	velocity.y = jump_velocity * air_jump_multiplier
 
+func ledgeClimb():
+	# Stop the player from moving whenever a ledge Climb begins
+	isLedgeClimbing = true
+	velocity.y = 0
+	velocity.x = 0
+
+
 func _input(event: InputEvent) -> void:
 	if(event.is_action_pressed("Escape")):
 		get_tree().quit()
@@ -117,7 +151,45 @@ func decreaseJump():
 	velocity.y *= 0.5
 
 func can_jump() -> bool:
-	if(is_on_floor() or coyote_time_value >= 0):
-		return true
-	else:
+	
+	return is_on_floor() or coyote_time_value >= 0
+	
+
+#Threshold is a cosine: 1.0 is exactly head-on, while 0.8 is within about 37 degrees.
+func is_facing_wall(threshold := 0.8) -> bool:
+	
+	#If the ray is not even colliding, we can return false immediatelly
+	#This way it is possible to check for wall proximity at the same time
+	if(not eye_ray_cast.is_colliding()):
 		return false
+	
+	# Direction pointing straight out of the surface that was hit
+	var normal := eye_ray_cast.get_collision_normal()
+	
+	# Ignore the vertical direction
+	var flat_normal := Vector3(normal.x, 0.0, normal.z)
+	
+	# Flip it to point into the wall
+	var into_wall := -flat_normal.normalized()
+	
+	# Get the direction the character faces (-Z is forward in Godot)
+	forward = -global_basis.z
+	
+	# The dot product is 1 when head-on and 0 when sideways
+	# If it is below the given threshold return false
+	if forward.dot(into_wall) < threshold:
+		return false
+	
+	# This code snippet makes the camera slowly tilt up as the player ledge climbs
+	var target_basis := Basis.looking_at(into_wall, Vector3.UP)
+	camera.get_wall_tilt(target_basis)
+	
+	# Save the direction towards the wall for the climb
+	climb_dir = into_wall
+	
+	# Reaching this point means the ledge climb is available
+	return true
+	
+func can_ledge_climb() -> bool:
+	return is_facing_wall() and not head_ray_cast.is_colliding() and not head_check_cast.is_colliding()
+		
