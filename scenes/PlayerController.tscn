@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3 uid="uid://veklp0av8kii"]
+[gd_scene load_steps=30 format=3 uid="uid://veklp0av8kii"]
 
 [ext_resource type="Script" uid="uid://ox14mvnrjx1q" path="res://scenes/PlayerScript2.gd" id="1_hkpaj"]
 [ext_resource type="Script" uid="uid://c0dseoqfyjbfa" path="res://scenes/CameraController.gd" id="2_bb7sg"]
@@ -31,6 +31,8 @@ points = PackedVector3Array(-0.12520654, -0.532801, -0.4805069, 0.022783129, 0.4
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_6mbvn"]
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3pb1h"]
+
 [sub_resource type="Animation" id="Animation_3pb1h"]
 resource_name = "ledgeClimb"
 
@@ -42,20 +44,21 @@ _data = {
 [sub_resource type="BoxShape3D" id="BoxShape3D_3pb1h"]
 size = Vector3(0.01, 1.17, 0.12)
 
-[node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "ray_cast_head", "ray_cast_feet", "ray_cast_feet_down", "ledge_check", "camera_effects", "crouch_check", "interaction_raycast")]
+[node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "eye_ray_cast", "head_ray_cast", "head_check_cast", "feet_ray_cast", "feet_ray_cast_down", "ledge_check", "camera_effects", "crouch_check")]
 collision_layer = 2
 script = ExtResource("1_hkpaj")
 camera = NodePath("Head")
 state_chart = NodePath("StateChart")
 standing_collision = NodePath("StandingCollision")
 crouching_collision = NodePath("CrouchingCollision")
-ray_cast_head = NodePath("RayCastHead")
-ray_cast_feet = NodePath("RayCastFeet")
-ray_cast_feet_down = NodePath("RayCastFeetDown")
+eye_ray_cast = NodePath("EyeRaycast")
+head_ray_cast = NodePath("RayCastHead")
+head_check_cast = NodePath("HeadCheckCast")
+feet_ray_cast = NodePath("RayCastFeet")
+feet_ray_cast_down = NodePath("RayCastFeetDown")
 ledge_check = NodePath("Head/Camera3D/LedgeCast")
 camera_effects = NodePath("Head/Camera3D")
 crouch_check = NodePath("ShapeCast3D")
-interaction_raycast = NodePath("Head/Camera3D/InteractionRaycast")
 sprint_speed = 9.0
 ledge_climb_speed = 2.0
 
@@ -85,9 +88,19 @@ target_position = Vector3(0, 0, 1.5)
 transform = Transform3D(-1, -1.7484555e-07, -8.742278e-08, -1.7484555e-07, 1, 0, 8.742278e-08, 1.5285484e-14, -1, 0, -1.0502038, 0)
 target_position = Vector3(0, 0, 3)
 
+[node name="EyeRaycast" type="RayCast3D" parent="."]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.06789327, 0.73202014, 0)
+target_position = Vector3(0, 0, 0.75)
+script = ExtResource("5_yi2gj")
+
 [node name="RayCastFeetDown" type="RayCast3D" parent="."]
 transform = Transform3D(-1, 8.742278e-08, 0, 3.821371e-15, 4.371139e-08, -1, -8.742278e-08, -1, -4.371139e-08, 0, -0.26, 0)
 target_position = Vector3(0, 0, 3)
+
+[node name="HeadCheckCast" type="ShapeCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4365525, -0.78789616)
+shape = SubResource("CapsuleShape3D_3pb1h")
+target_position = Vector3(0, -0.325, 0.33)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
@@ -103,11 +116,6 @@ component_mouse_capture = NodePath("../Components/MouseCapture")
 [node name="Camera3D" type="Camera3D" parent="Head" node_paths=PackedStringArray("player")]
 script = ExtResource("4_axp2b")
 player = NodePath("../..")
-
-[node name="InteractionRaycast" type="RayCast3D" parent="Head/Camera3D"]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.06789327, 0.23202014, 0)
-target_position = Vector3(0, 0, 0.75)
-script = ExtResource("5_yi2gj")
 
 [node name="LedgeCast" type="ShapeCast3D" parent="Head/Camera3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.78789616)
