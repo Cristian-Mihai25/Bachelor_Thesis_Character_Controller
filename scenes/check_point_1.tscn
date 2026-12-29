@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3 uid="uid://ba2ytj6l838yt"]
+
+[ext_resource type="Script" uid="uid://cmas02yi3hyxu" path="res://scripts/check_point_1.gd" id="1_2b5p7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s1gpc"]
+albedo_color = Color(1, 0.00999999, 0.00999999, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g4opv"]
+material = SubResource("StandardMaterial3D_s1gpc")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_hnnim"]
+data = PackedVector3Array(-0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, -0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gfdtm"]
+size = Vector3(70.03226, 1.7010498, 10.025726)
+
+[node name="CheckPoint1" type="StaticBody3D"]
+transform = Transform3D(0.06448952, 0, 0, 0, 1, 0, 0, 0, 0.1845051, 0, 0, 0)
+script = ExtResource("1_2b5p7")
+maxFails = 3
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.835891, 0, 0, 0, 2.2870944, 0, 0, 0, 3.7817988, 13.499269, 0.075606346, 1.9252214)
+mesh = SubResource("BoxMesh_g4opv")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="."]
+transform = Transform3D(4.835891, 0, 0, 0, 2.2870944, 0, 0, 0, 3.7817988, 13.499269, 0.075606346, 1.9252214)
+shape = SubResource("ConcavePolygonShape3D_hnnim")
+
+[node name="Area3D" type="Area3D" parent="."]
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+transform = Transform3D(0.99999917, 0, 0, 0, 1, 0, 0, 0, 1, 7.7000275, 0.3505249, 1.1582031)
+shape = SubResource("BoxShape3D_gfdtm")
+
+[connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]

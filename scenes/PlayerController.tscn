@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://veklp0av8kii"]
+[gd_scene load_steps=32 format=3 uid="uid://veklp0av8kii"]
 
 [ext_resource type="Script" uid="uid://ox14mvnrjx1q" path="res://scenes/PlayerScript2.gd" id="1_hkpaj"]
 [ext_resource type="Script" uid="uid://c0dseoqfyjbfa" path="res://scenes/CameraController.gd" id="2_bb7sg"]
@@ -21,6 +21,8 @@
 [ext_resource type="Script" uid="uid://b0mdeh81f210m" path="res://scripts/standing_state.gd" id="15_mmkx4"]
 [ext_resource type="Script" uid="uid://0w3nl13qbys8" path="res://scripts/crouching_state.gd" id="16_6mbvn"]
 [ext_resource type="Script" uid="uid://dwudx0077b105" path="res://scripts/airborne_state.gd" id="18_mdsj3"]
+[ext_resource type="Script" uid="uid://5oggeh8lq6pl" path="res://scripts/jumping_state.gd" id="20_x786s"]
+[ext_resource type="Script" uid="uid://dnrod4e8dg5eo" path="res://scripts/falling_state.gd" id="21_vujfx"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_lxttp"]
 
@@ -30,6 +32,9 @@
 points = PackedVector3Array(-0.12520654, -0.532801, -0.4805069, 0.022783129, 0.4760704, 0.49888408, 0.16971254, 0.5591441, 0.46417162, 0.23105091, -0.8035912, 0.32045516, 0.40741014, 0.651043, -0.24352328, -0.4827893, 0.59484255, 0.082213186, -0.3628679, -0.68231165, 0.2896967, 0.46904355, -0.65452886, -0.06627126, -0.12744367, 0.8427015, -0.33810276, -0.39343542, -0.6839421, -0.24471663, 0.43825462, 0.62330925, 0.20084947, 0.0841477, 0.977454, 0.11479468, -0.06820232, -0.9764576, -0.12927033, 0.20054972, -0.56312895, -0.4514544, -0.18552664, 0.59545326, -0.4534751, -0.27336287, 0.59226835, 0.40775412, -0.0069364863, -0.47682306, 0.49966025, 0.37582088, -0.5886136, 0.31695515, 0.111579016, 0.5630594, -0.48117727, -0.41725034, 0.5278656, -0.27049688, -0.48454633, -0.59697217, -0.06650971, -0.27974695, 0.90856135, 0.05333608, -0.25019687, -0.8807117, 0.20531891, 0.263647, -0.90277094, -0.1273943, 0.29336792, 0.8715263, -0.15719566, 0.3734115, -0.5263189, -0.32824618, 0.4996626, 0.47664148, -0.0068885577, 0.053105574, 0.8750009, 0.32470253, -0.15454252, -0.5908538, 0.4658794, -0.09727988, -0.7823577, -0.39818847, -0.3876489, -0.49817133, 0.31564978, -0.30067965, -0.58799505, -0.38890144)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_6mbvn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3pb1h"]
+size = Vector3(0.01, 1.17, 0.12)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3pb1h"]
 
@@ -41,12 +46,11 @@ _data = {
 &"ledgeClimb": SubResource("Animation_3pb1h")
 }
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_3pb1h"]
-size = Vector3(0.01, 1.17, 0.12)
-
 [node name="CharacterBody3D" type="CharacterBody3D" node_paths=PackedStringArray("camera", "state_chart", "standing_collision", "crouching_collision", "eye_ray_cast", "head_ray_cast", "head_check_cast", "feet_ray_cast", "feet_ray_cast_down", "ledge_check", "camera_effects", "crouch_check")]
 collision_layer = 2
+collision_mask = 5
 script = ExtResource("1_hkpaj")
+debug = true
 camera = NodePath("Head")
 state_chart = NodePath("StateChart")
 standing_collision = NodePath("StandingCollision")
@@ -56,10 +60,12 @@ head_ray_cast = NodePath("RayCastHead")
 head_check_cast = NodePath("HeadCheckCast")
 feet_ray_cast = NodePath("RayCastFeet")
 feet_ray_cast_down = NodePath("RayCastFeetDown")
-ledge_check = NodePath("Head/Camera3D/LedgeCast")
+ledge_check = NodePath("LedgeCast")
 camera_effects = NodePath("Head/Camera3D")
 crouch_check = NodePath("ShapeCast3D")
 sprint_speed = 9.0
+coyote_time = 0.3
+jump_buffer = 0.15
 ledge_climb_speed = 2.0
 
 [node name="StateChartDebugger" parent="." instance=ExtResource("2_gokjw")]
@@ -97,8 +103,13 @@ script = ExtResource("5_yi2gj")
 transform = Transform3D(-1, 8.742278e-08, 0, 3.821371e-15, 4.371139e-08, -1, -8.742278e-08, -1, -4.371139e-08, 0, -0.26, 0)
 target_position = Vector3(0, 0, 3)
 
+[node name="LedgeCast" type="ShapeCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.6845713, 0, 0, 0, 1, 0, 0.5003786, -0.78789616)
+shape = SubResource("BoxShape3D_3pb1h")
+target_position = Vector3(0, -0.325, 0.33)
+
 [node name="HeadCheckCast" type="ShapeCast3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4365525, -0.78789616)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6081495, -0.78789616)
 shape = SubResource("CapsuleShape3D_3pb1h")
 target_position = Vector3(0, -0.325, 0.33)
 
@@ -116,11 +127,6 @@ component_mouse_capture = NodePath("../Components/MouseCapture")
 [node name="Camera3D" type="Camera3D" parent="Head" node_paths=PackedStringArray("player")]
 script = ExtResource("4_axp2b")
 player = NodePath("../..")
-
-[node name="LedgeCast" type="ShapeCast3D" parent="Head/Camera3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.78789616)
-shape = SubResource("BoxShape3D_3pb1h")
-target_position = Vector3(0, -0.325, 0.33)
 
 [node name="Components" type="Node" parent="."]
 
@@ -226,6 +232,10 @@ metadata/_custom_type_script = "uid://jk2jm1g6q853"
 script = ExtResource("7_gokjw")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
+[node name="Falling" type="Node" parent="StateChart/Root/Movement/Airborne"]
+script = ExtResource("7_gokjw")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
 [node name="OnGrounded" type="Node" parent="StateChart/Root/Movement/Airborne"]
 script = ExtResource("8_mvbka")
 to = NodePath("../../Grounded")
@@ -237,6 +247,27 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 script = ExtResource("8_mvbka")
 to = NodePath("../../LedgeClimb")
 event = &"onLedgeClimb"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="onFalling" type="Node" parent="StateChart/Root/Movement/Airborne"]
+script = ExtResource("8_mvbka")
+to = NodePath("../Falling")
+event = &"onFalling"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="onJumping" type="Node" parent="StateChart/Root/Movement/Airborne"]
+script = ExtResource("8_mvbka")
+to = NodePath("../Jumping")
+event = &"onJumping"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="onSprinting" type="Node" parent="StateChart/Root/Movement/Airborne"]
+script = ExtResource("8_mvbka")
+to = NodePath("../../Grounded/Moving/Sprinting")
+event = &"onSprinting"
 delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
@@ -333,6 +364,14 @@ state_machine = NodePath("../../../..")
 script = ExtResource("18_mdsj3")
 state_machine = NodePath("../..")
 
+[node name="Jumping" type="Node" parent="StateMachine/MovementState/AirborneState" node_paths=PackedStringArray("state_machine")]
+script = ExtResource("20_x786s")
+state_machine = NodePath("../../..")
+
+[node name="Falling" type="Node" parent="StateMachine/MovementState/AirborneState" node_paths=PackedStringArray("state_machine")]
+script = ExtResource("21_vujfx")
+state_machine = NodePath("../../..")
+
 [node name="Walled" type="Node" parent="StateMachine/MovementState"]
 
 [node name="PostureState" type="Node" parent="StateMachine"]
@@ -345,6 +384,10 @@ state_machine = NodePath("../..")
 script = ExtResource("16_6mbvn")
 state_machine = NodePath("../..")
 
+[node name="TimerMinimumJump" type="Timer" parent="."]
+wait_time = 0.07
+one_shot = true
+
 [connection signal="state_entered" from="StateChart/Root/Movement/LedgeClimb" to="StateMachine/MovementState/LedgeClimb" method="_on_ledge_climb_state_entered"]
 [connection signal="state_processing" from="StateChart/Root/Movement/LedgeClimb" to="StateMachine/MovementState/LedgeClimb" method="_on_ledge_climb_state_processing"]
 [connection signal="state_physics_processing" from="StateChart/Root/Movement/Grounded" to="StateMachine/MovementState/GroundedState" method="_on_grounded_state_physics_processing"]
@@ -355,6 +398,8 @@ state_machine = NodePath("../..")
 [connection signal="state_entered" from="StateChart/Root/Movement/Grounded/Moving/Sprinting" to="StateMachine/MovementState/GroundedState/MovingState/SprintingState" method="_on_sprinting_state_entered"]
 [connection signal="state_processing" from="StateChart/Root/Movement/Grounded/Moving/Sprinting" to="StateMachine/MovementState/GroundedState/MovingState/SprintingState" method="_on_sprinting_state_processing"]
 [connection signal="state_physics_processing" from="StateChart/Root/Movement/Airborne" to="StateMachine/MovementState/AirborneState" method="_on_airborne_state_physics_processing"]
+[connection signal="state_processing" from="StateChart/Root/Movement/Airborne/Jumping" to="StateMachine/MovementState/AirborneState/Jumping" method="_on_jumping_state_processing"]
+[connection signal="state_processing" from="StateChart/Root/Movement/Airborne/Falling" to="StateMachine/MovementState/AirborneState/Falling" method="_on_falling_state_processing"]
 [connection signal="state_entered" from="StateChart/Root/Posture/Standing" to="StateMachine/PostureState/StandingState" method="_on_standing_state_entered"]
 [connection signal="state_physics_processing" from="StateChart/Root/Posture/Standing" to="StateMachine/PostureState/StandingState" method="_on_standing_state_physics_processing"]
 [connection signal="state_entered" from="StateChart/Root/Posture/Crouching" to="StateMachine/PostureState/CrouchingState" method="_on_crouching_state_entered"]

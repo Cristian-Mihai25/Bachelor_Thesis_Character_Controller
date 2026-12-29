@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3 uid="uid://ceiba2koi4opv"]
+
+[ext_resource type="Script" uid="uid://7hqq5m32xlha" path="res://scripts/Start_Scene.gd" id="1_tyffc"]
+
+[node name="Base" type="Node3D"]
+script = ExtResource("1_tyffc")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="CanvasLayer"]
+modulate = Color(0, 0, 0, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="CanvasLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 36
+text = "Wait..."
+horizontal_alignment = 1
+vertical_alignment = 1

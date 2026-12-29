@@ -27,10 +27,16 @@ class_name PlayerController extends CharacterBody3D
 @export var fall_velocity_threshold : float = -5
 @export var air_jumps : int = 1
 @export var air_jump_multiplier : float = 0.75
-@export_category("Movemenet Feel")
-@export var enableMovemenFeel : bool = true
+@export_category("Movement Feel")
+# Toggles coyote time and jump buffering
+@export var enableMovementFeel : bool = true
+# Seconds after leaving a ledge during which you can still jump
 @export var coyote_time : float = 0.2
-@export var input_buffer : float = 0.2
+# Seconds a jump press is remembered before landing
+@export var jump_buffer : float = 0.2
+# Time left in each window (0 or less means inactive)
+var coyote_time_value : float = -1
+var jump_buffer_value : float = -1
 @export_category("Wall related")
 @export var ledge_climb_speed : float = 5
 
@@ -43,19 +49,25 @@ var speed : float = 0.0
 var current_fall_velocity: float
 var forward : Vector3
 var climb_dir : Vector3
-var coyote_time_value : float = 0
-var input_buffer_value : float = 0
+
 
 var isLedgeClimbing :bool = false
 
 func _ready():
 	$StateChartDebugger.DebuggerHistory
+	
 
 func _process(delta: float) -> void:
+	if(enableMovementFeel):
+		coyote_time_value -= delta
+		jump_buffer_value -= delta
+	
+	
+	#print(enableMovemenFeel)
 	#if(not head_ray_cast.is_colliding() and is_on_wall() and eye_ray_cast.is_colliding()):
 		#print(true)
 	#print(ledge_check.is_colliding(),is_facing_wall())
-	pass
+	
 	
 
 func _physics_process(delta: float) -> void:
@@ -87,6 +99,7 @@ func _physics_process(delta: float) -> void:
 		# moves the player forward until it can safely land on the ground
 		# Otherwise the player is moved upwards.
 		if not feet_ray_cast.is_colliding() and not ledge_check.is_colliding():
+			print(ledge_check.is_colliding())
 			velocity = climb_dir * ledge_climb_speed
 			if(feet_ray_cast_down.is_colliding()):
 				isLedgeClimbing = false
@@ -96,6 +109,18 @@ func _physics_process(delta: float) -> void:
 			velocity.y = ledge_climb_speed
 	move_and_slide()
 	
+func handleJumpBufferTime():
+	if (not enableMovementFeel):
+		return
+	jump_buffer_value = jump_buffer
+
+func handleCoyoteTime():
+	if(not enableMovementFeel):
+		return
+	coyote_time_value = coyote_time
+
+func bufferJump():
+	return jump_buffer_value >= 0
 
 func update_rotation(rotation_input) -> void:
 	global_transform.basis = Basis.from_euler(rotation_input)
@@ -122,8 +147,14 @@ func crouch() -> void:
 
 
 func jump() -> void:
-	velocity.y += jump_velocity
+	velocity.y = jump_velocity
+	# Start the timer
+	$TimerMinimumJump.start()
 	
+func can_cut_jump():
+	return $TimerMinimumJump.time_left == 0
+
+
 func air_jump() -> void:
 	velocity.y = jump_velocity * air_jump_multiplier
 
@@ -137,6 +168,8 @@ func ledgeClimb():
 func _input(event: InputEvent) -> void:
 	if(event.is_action_pressed("Escape")):
 		get_tree().quit()
+	if event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func check_fall_speed() -> bool:
 	if current_fall_velocity < fall_velocity_threshold:
@@ -148,6 +181,7 @@ func check_fall_speed() -> bool:
 		
 
 func decreaseJump():
+	print("SA")
 	velocity.y *= 0.5
 
 func can_jump() -> bool:

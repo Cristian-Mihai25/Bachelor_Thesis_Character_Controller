@@ -19,7 +19,10 @@ var _rotation : Vector3
 var to_target : Vector3
 
 const DEFAULT_HEIGHT : float = 0.5
+var sensitivity_scale : float = 0.3
 
+func _ready() -> void:
+	sensitivity_scale = Utils.sensitivity
 
 func _process(delta: float) -> void:
 	if(not player_controller.isLedgeClimbing):
@@ -28,6 +31,7 @@ func _process(delta: float) -> void:
 	else:
 		tilt_towards_wall(delta)
 func update_camera_rotation(input: Vector2) -> void:
+	input *= sensitivity_scale
 	_rotation.x += input.y
 	_rotation.y += input.x
 	_rotation.x = clamp(_rotation.x, deg_to_rad(tilt_lower_limit), deg_to_rad(tilt_upper_limit))
@@ -39,6 +43,15 @@ func update_camera_rotation(input: Vector2) -> void:
 	player_controller.update_rotation(_player_rotation)
 	
 	rotation.z = 0.0
+
+func _unhandled_key_input(event):
+	if event.pressed:
+		if event.keycode == KEY_EQUAL and sensitivity_scale < 1:
+			sensitivity_scale *= 1.1
+			Utils.sensitivity = sensitivity_scale
+		elif event.keycode == KEY_MINUS and sensitivity_scale > 0.05:
+			sensitivity_scale *= 0.9
+			Utils.sensitivity = sensitivity_scale
 
 
 func update_camera_height(delta: float, direction: int) -> void:

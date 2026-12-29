@@ -1,0 +1,6 @@
+extends PlayerState
+
+
+func _on_falling_state_processing(delta: float) -> void:
+	if player_controller.velocity.y >0 :
+		player_controller.state_chart.send_event("onJumping") # Replace with function body.
